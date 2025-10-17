@@ -1,0 +1,87 @@
+import React, { useState } from "react";
+
+const employeesData = [
+  { name: "Alice Johnson", department: "Engineering", salary: 90000 },
+  { name: "Bob Smith", department: "Marketing", salary: 75000 },
+  { name: "Charlie Davis", department: "Sales", salary: 80000 },
+  { name: "Diana Evans", department: "Engineering", salary: 95000 },
+  { name: "Ethan Brown", department: "HR", salary: 60000 },
+];
+
+export default function SortableEmployeeTable() {
+  const [employees, setEmployees] = useState(employeesData);
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+
+  const sortBy = (key) => {
+    let direction = "asc";
+
+    if (sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
+    }
+
+    const sorted = [...employees].sort((a, b) => {
+      if (a[key] < b[key]) return direction === "asc" ? -1 : 1;
+      if (a[key] > b[key]) return direction === "asc" ? 1 : -1;
+      return 0;
+    });
+
+    setEmployees(sorted);
+    setSortConfig({ key, direction });
+  };
+
+  const getSortIndicator = (key) => {
+    if (sortConfig.key === key) {
+      return sortConfig.direction === "asc" ? " ▲" : " ▼";
+    }
+    return "";
+  };
+
+  return (
+    <>
+      <style>{`
+        table {
+          border-collapse: collapse;
+          width: 100%;
+          max-width: 600px;
+          margin: 20px auto;
+          font-family: Arial, sans-serif;
+        }
+        th, td {
+          border: 1px solid #ddd;
+          padding: 10px 15px;
+          text-align: left;
+        }
+        th {
+          cursor: pointer;
+          background-color: #f4f4f4;
+          user-select: none;
+        }
+        tbody tr:nth-child(even) {
+          background-color: #fafafa;
+        }
+        tbody tr:hover {
+          background-color: #d3e4f1;
+        }
+      `}</style>
+
+      <table>
+        <thead>
+          <tr>
+            <th onClick={() => sortBy("name")}>Name{getSortIndicator("name")}</th>
+            <th onClick={() => sortBy("department")}>Department{getSortIndicator("department")}</th>
+            <th onClick={() => sortBy("salary")}>Salary{getSortIndicator("salary")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {employees.map(({ name, department, salary }, index) => (
+            <tr key={index}>
+              <td>{name}</td>
+              <td>{department}</td>
+              <td>${salary.toLocaleString()}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}
